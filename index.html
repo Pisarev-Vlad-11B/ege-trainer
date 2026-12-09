@@ -1527,14 +1527,14 @@ html[data-theme="dark"] #leaderboardList .leaderboard-entry.is-me{background:#63
           <div class="jar-liquid-window"><div class="jar-water" id="jarWater"></div><div class="jar-gloss"></div></div>
           <div class="jar-mark">ЕГЭ</div>
         </div>
-        <div class="jar-score"><strong id="jarCount">0/143</strong><span>заданий выполнено</span><div class="jar-percent" id="jarPercent">0% прогресса</div></div>
+        <div class="jar-score"><strong id="jarCount">0/498</strong><span>заданий выполнено</span><div class="jar-percent" id="jarPercent">0% прогресса</div></div>
       </div>
       <p class="jar-hint" id="statHint">Реши первое задание, чтобы начать наполнять банку.</p>
     </div>
     <div class="stats-cards">
-      <article class="stat-card"><span>Правильные ответы</span><strong id="statDone">0/143</strong><small>Задания, решённые правильно</small></article>
+      <article class="stat-card"><span>Правильные ответы</span><strong id="statDone">0/498</strong><small>Задания, решённые правильно</small></article>
       <article class="stat-card"><span>Общий прогресс</span><strong id="statCompletion">0%</strong><div class="stat-track"><i id="statCompletionBar"></i></div><small>Доля выполненных заданий</small></article>
-      <article class="stat-card"><span>Осталось решить</span><strong id="statRemaining">143</strong><small>До полного прохождения банка</small></article>
+      <article class="stat-card"><span>Осталось решить</span><strong id="statRemaining">498</strong><small>До полного прохождения банка</small></article>
       <article class="stat-card streak-stat-card">
         <div class="streak-flame" aria-hidden="true"><svg viewBox="0 0 64 76"><path class="flame-outer" d="M34 3C38 20 58 25 56 47c-1 16-11 26-25 26C14 73 5 62 7 47 9 31 22 25 24 10c8 8 9 14 9 19C40 22 39 12 34 3Z"/><path class="flame-inner" d="M34 37c2 9 13 12 12 23-1 8-6 12-14 12-8 0-13-6-12-13 1-7 7-10 8-17 4 4 5 7 5 10 3-4 3-9 1-15Z"/></svg></div>
         <div><span>Серия правильных ответов</span><strong id="streakCount">0</strong><small>подряд · рекорд: <b id="bestStreak">0</b></small></div>
@@ -7156,6 +7156,7 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target?.id==="task5AnswerInput")check();});
  document.addEventListener("input",e=>{if(e.target?.id==="task5AnswerInput")e.target.value=e.target.value.slice(0,40);});
  render();
+ window.updateStats?.();
 })();
 </script>
 <script src="task9-data.js"></script>
