@@ -2176,7 +2176,7 @@ window.__refreshProfilePet=renderPetCard;
 window.__getTask12Stats=()=>({total:143,done:state.completed.length});
 function updateStats(){
  const bankStats=Object.keys(window)
-  .filter(key=>/^__getTask\\d+Stats$/.test(key)&&typeof window[key]==="function")
+  .filter(key=>/^__getTask\d+Stats$/.test(key)&&typeof window[key]==="function")
   .map(key=>{try{return window[key]()||{};}catch(error){console.warn("Не удалось получить статистику банка",key,error);return {};}});
  const total=bankStats.reduce((sum,item)=>sum+(Number(item.total)||0),0);
  const done=bankStats.reduce((sum,item)=>sum+(Number(item.done)||0),0);
