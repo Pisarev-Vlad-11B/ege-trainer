@@ -2174,16 +2174,20 @@ function renderPetCard(){
 }
 window.__refreshProfilePet=renderPetCard;
 function updateStats(){
- const done=state.completed.length, remaining=143-done, percent=Math.round(done/143*100);
+ const task5Stats=window.__getTask5Stats?.()||{total:0,done:0};
+ const task9Stats=window.__getTask9Stats?.()||{total:0,done:0};
+ const total=143+(Number(task5Stats.total)||0)+(Number(task9Stats.total)||0);
+ const done=state.completed.length+(Number(task5Stats.done)||0)+(Number(task9Stats.done)||0);
+ const remaining=Math.max(0,total-done),percent=total?Math.min(100,Math.round(done/total*100)):0;
  $("errorCount").textContent=state.mistakes.length;$("bankCount").textContent=143;
- if($("statDone"))$("statDone").textContent=`${done}/143`;
+ if($("statDone"))$("statDone").textContent=`${done}/${total}`;
  if($("statRemaining"))$("statRemaining").textContent=remaining;
  if($("statCompletion"))$("statCompletion").textContent=percent+"%";
  if($("statCompletionBar"))$("statCompletionBar").style.width=percent+"%";
- if($("jarCount"))$("jarCount").textContent=`${done}/143`;
+ if($("jarCount"))$("jarCount").textContent=`${done}/${total}`;
  if($("jarPercent"))$("jarPercent").textContent=percent+"% прогресса";
  if($("jarWater"))$("jarWater").style.height=percent+"%";
- if($("statHint"))$("statHint").textContent=done?`Уже решено правильно ${done} из 143 заданий. Так держать!`:"Реши первое задание, чтобы начать наполнять банку.";
+ if($("statHint"))$("statHint").textContent=done?`Уже решено правильно ${done} из ${total} заданий. Так держать!`:"Реши первое задание, чтобы начать наполнять банку.";
  if($("streakCount"))$("streakCount").textContent=state.streak||0;
  if($("bestStreak"))$("bestStreak").textContent=state.bestStreak||0;
  if($("practiceDaysCount"))$("practiceDaysCount").textContent=state.practiceDayStreak||0;
@@ -7089,7 +7093,7 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
  const fresh=()=>({order:shuffle(TASK5_TASKS.map(t=>t.id)),index:0,answers:{},completed:[],mistakes:[],favorites:[]});
  function load(){try{const x=JSON.parse(localStorage.getItem(storageKey()));if(x&&Array.isArray(x.order)&&x.order.length===total&&x.answers)return {...fresh(),...x};}catch(e){}return fresh();}
  let st=load(),pane="bank";
- const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify(st));}catch(e){}};
+ const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify(st));}catch(e){}window.updateStats?.();};
  const current=()=>TASK5_TASKS.find(t=>t.id===st.order[st.index])||TASK5_TASKS[0];
  const norm=v=>String(v||"").toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z]/g,"");
  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7135,6 +7139,7 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
   if(!ids.length){host.innerHTML='<div class="mistakes-empty"><div style="font-size:38px;margin-bottom:12px">✦</div><strong>'+(kind==="errors"?"Пока ошибок нет":"Избранное пока пусто")+'</strong><p>'+(kind==="errors"?"Задания, в которых будет допущена ошибка, появятся здесь.":"Добавляй задания в избранное кнопкой ☆.")+'</p></div>';return;}
   host.innerHTML=ids.map(id=>{const t=TASK5_TASKS.find(x=>x.id===id);return '<div class="mistake-item"><div><strong>Задание №'+id+'</strong><p>'+esc(t.question.slice(0,170))+'</p></div><button class="secondary" data-task5-open="'+id+'">Повторить</button></div>';}).join("");
  }
+ window.__getTask5Stats=()=>({total:TASK5_TASKS.length,done:st.completed.length});
  window.showTask5Pane=paneTo;
  window.renderTask5=render;
  document.addEventListener("click",e=>{
@@ -7163,7 +7168,7 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
  const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;};
  const storageKey=()=>window.__currentFirebaseUid?KEY+"_"+window.__currentFirebaseUid:KEY;
  const fresh=()=>({order:shuffle(tasks.map(t=>t.id)),index:0,answers:{},completed:[],mistakes:[],favorites:[]});
- const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify(st));}catch(e){}};
+ const save=()=>{try{localStorage.setItem(storageKey(),JSON.stringify(st));}catch(e){}window.updateStats?.();};
  const current=()=>tasks.find(t=>t.id===st.order[st.index])||tasks[0];
  const norm=v=>String(v||"").replace(/[^1-5]/g,"").split("").sort().join("");
  const esc=v=>String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -7224,7 +7229,7 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
   else if(b.dataset.task9Open){st.index=st.order.indexOf(Number(b.dataset.task9Open));paneTo("bank");}
  });
  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target?.id==="task9AnswerInput")check();});
- (async()=>{try{tasks=await window.TASK9_TASKS_PROMISE;st=load();render();}catch(e){console.error("Не удалось загрузить задания №9",e);const host=el("task9QuestionText");if(host)host.textContent="Не удалось загрузить банк заданий. Обнови страницу.";}})();
+ (async()=>{try{tasks=await window.TASK9_TASKS_PROMISE;st=load();render();window.__getTask9Stats=()=>({total:tasks.length,done:st.completed.length});window.updateStats?.();}catch(e){console.error("Не удалось загрузить задания №9",e);const host=el("task9QuestionText");if(host)host.textContent="Не удалось загрузить банк заданий. Обнови страницу.";}})();
 })();
 </script>
 </body>
