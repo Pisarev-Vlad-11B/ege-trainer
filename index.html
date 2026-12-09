@@ -2197,6 +2197,7 @@ function updateStats(){
  renderMistakeAnalytics();renderShop();applyProfileFrame();renderPetCard();
  renderAchievements();
 }
+window.updateStats=updateStats;
 function renderTask(){
  const t=currentTask(), saved=state.answers[t.id]||{}, done=state.completed.includes(t.id);
  $("taskNumber").textContent=`Задание ${state.index+1} из 143`;
