@@ -2173,11 +2173,13 @@ function renderPetCard(){
  const patButton=$("petPatBtn");if(patButton){patButton.disabled=patCount>=3;patButton.textContent=patCount>=3?"На сегодня хватит ♡":"Погладить ♡";patButton.title=patCount>=3?"Можно погладить питомца снова завтра":"Погладить питомца и получить +1 опыт";}
 }
 window.__refreshProfilePet=renderPetCard;
+window.__getTask12Stats=()=>({total:143,done:state.completed.length});
 function updateStats(){
- const task5Stats=window.__getTask5Stats?.()||{total:0,done:0};
- const task9Stats=window.__getTask9Stats?.()||{total:0,done:0};
- const total=143+(Number(task5Stats.total)||0)+(Number(task9Stats.total)||0);
- const done=state.completed.length+(Number(task5Stats.done)||0)+(Number(task9Stats.done)||0);
+ const bankStats=Object.keys(window)
+  .filter(key=>/^__getTask\\d+Stats$/.test(key)&&typeof window[key]==="function")
+  .map(key=>{try{return window[key]()||{};}catch(error){console.warn("Не удалось получить статистику банка",key,error);return {};}});
+ const total=bankStats.reduce((sum,item)=>sum+(Number(item.total)||0),0);
+ const done=bankStats.reduce((sum,item)=>sum+(Number(item.done)||0),0);
  const remaining=Math.max(0,total-done),percent=total?Math.min(100,Math.round(done/total*100)):0;
  $("errorCount").textContent=state.mistakes.length;$("bankCount").textContent=143;
  if($("statDone"))$("statDone").textContent=`${done}/${total}`;
@@ -7231,7 +7233,13 @@ html[data-theme="dark"] .shop-category-heading{background:var(--paper)}
   else if(b.dataset.task9Open){st.index=st.order.indexOf(Number(b.dataset.task9Open));paneTo("bank");}
  });
  document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target?.id==="task9AnswerInput")check();});
- (async()=>{try{tasks=await window.TASK9_TASKS_PROMISE;st=load();render();window.__getTask9Stats=()=>({total:tasks.length,done:st.completed.length});window.updateStats?.();}catch(e){console.error("Не удалось загрузить задания №9",e);const host=el("task9QuestionText");if(host)host.textContent="Не удалось загрузить банк заданий. Обнови страницу.";}})();
+ (async()=>{try{
+  tasks=await window.TASK9_TASKS_PROMISE;
+  window.__getTask9Stats=()=>({total:tasks.length,done:st?.completed?.length||0});
+  st=load();
+  window.updateStats?.();
+  render();
+ }catch(e){console.error("Не удалось загрузить задания №9",e);const host=el("task9QuestionText");if(host)host.textContent="Не удалось загрузить банк заданий. Обнови страницу.";}})();
 })();
 </script>
 </body>
